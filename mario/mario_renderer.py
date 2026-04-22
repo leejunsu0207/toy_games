@@ -249,6 +249,23 @@ class MarioRenderer:
         self.screen.blit(flag_l, (sx_pole - tw, self._sy(flag_y)))
         self.screen.blit(flag_r, (sx_pole,      self._sy(flag_y)))
 
+    # ── 월드 텍스트 ──────────────────────────────────────────────────────────
+
+    def _draw_world_texts(self, world_texts: list, scroll_x: int):
+        for wx, wy, text, color in world_texts:
+            sx = self._sx(wx, scroll_x)
+            sy = self._sy(wy)
+            if sx + 400 < 0 or sx > MARIO_SCREEN_W:
+                continue
+            if sy < HUD_HEIGHT or sy > MARIO_SCREEN_H:
+                continue
+            surf = self.font_hud.render(text, True, color)
+            # 텍스트 뒤 반투명 검정 배경
+            bg = pygame.Surface((surf.get_width() + 6, surf.get_height() + 4), pygame.SRCALPHA)
+            bg.fill((0, 0, 0, 160))
+            self.screen.blit(bg, (sx - 3, sy - 2))
+            self.screen.blit(surf, (sx, sy))
+
     # ── 지하 출구 수평 파이프 ────────────────────────────────────────────────
 
     def _draw_underground_exit_pipe(self, warp_exit_pos: tuple, scroll_x: int):
@@ -308,7 +325,7 @@ class MarioRenderer:
                level_num: int, flag_drop_y: int = 0,
                question_blocks=None, mushrooms=None,
                camera_y: int = 0, underground: bool = False,
-               warp_exit_pos=None):
+               warp_exit_pos=None, world_texts=None):
 
         self._camera_y = camera_y
         self._underground = underground
@@ -346,6 +363,9 @@ class MarioRenderer:
                 self._draw_mario_death(mario, scroll_x)
             else:
                 self._draw_mario(mario, scroll_x)
+
+        if world_texts:
+            self._draw_world_texts(world_texts, scroll_x)
 
         self._draw_hud(mario, timer_frames, level_num)
 

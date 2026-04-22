@@ -18,6 +18,20 @@
 
 SURFACE_ROWS = 10  # 행 0~9 = 지상, 행 10~ = 지하
 
+# ─── 레벨별 텍스트 (col, row, 문자열, 색상RGB) ─────────────────────────────
+# col/row는 타일 단위. 색상 생략 시 흰색.
+LEVEL_1_TEXTS = [
+    (2,  7, "← START!", (255, 255, 100)),
+    (15, 5, "BONUS?",   (255, 180, 50)),
+    (9,  12, "WELCOME TO THE UNDERGROUND", (100, 200, 255)),
+]
+
+LEVEL_2_TEXTS = [
+    (9,  12, "못 꺠면 바보임 이거", (100, 200, 255)),
+]
+
+LEVEL_TEXTS = {1: LEVEL_1_TEXTS, 2: LEVEL_2_TEXTS}
+
 # ─── 레벨 1 ─────────────────────────────────────────────────────────────────
 LEVEL_1 = [
     #  0         1         2         3         4         5         6
@@ -190,10 +204,21 @@ def parse_level(level_num: int, tile_size: int, hud_height: int):
 
     underground_camera_y = surface_rows * tile_size  # 10 * 32 = 320
 
+    # 텍스트를 world 좌표로 변환
+    raw_texts = LEVEL_TEXTS.get(level_num, [])
+    world_texts = []
+    for entry in raw_texts:
+        col, row, text = entry[0], entry[1], entry[2]
+        color = entry[3] if len(entry) > 3 else (255, 255, 255)
+        wx = col * tile_size
+        wy = hud_height + row * tile_size
+        world_texts.append((wx, wy, text, color))
+
     meta = {
         'warp_entry': warp_entry,
         'warp_exit': warp_exit,
         'underground_camera_y': underground_camera_y,
+        'texts': world_texts,
     }
 
     return mario, platforms, pipes, goombas, coins, flag, question_blocks, meta

@@ -45,6 +45,9 @@ class MarioGame(BaseGame):
         self._surface_coins   = [c for c in coins if c.rect.y < underground_y_start]
         self._underground_coins = [c for c in coins if c.rect.y >= underground_y_start]
 
+        # 텍스트
+        self._world_texts = meta.get('texts', [])
+
         # 워프 메타
         self._warp_entry = meta['warp_entry']         # (wx, wy) 'a' 위치
         self._warp_exit_pos = meta['warp_exit']        # (wx, wy) 'b' 위치
@@ -135,6 +138,7 @@ class MarioGame(BaseGame):
             camera_y=self.camera_y,
             underground=self.underground,
             warp_exit_pos=self._warp_exit_pos if self.underground else None,
+            world_texts=self._world_texts,
         )
 
     # ── 게임플레이 업데이트 ───────────────────────────────────────────────────
