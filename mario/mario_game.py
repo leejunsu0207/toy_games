@@ -14,8 +14,6 @@ from mario.mario_renderer import MarioRenderer
 
 class MarioGame(BaseGame):
     def __init__(self, screen: pygame.Surface):
-        import mario.sprites as sprites
-        sprites.export_all()   # 내장 스프라이트를 mario/assets/에 PNG로 내보내기 (파일 없을 때만)
         self.screen = screen
         self.renderer = MarioRenderer(screen)
         self._load_level(1)
